@@ -1,0 +1,20 @@
+$rules = Get-NetFirewallRule -PolicyStore ActiveStore
+$report = foreach ($rule in $rules) {
+    $portFilter = $rule | Get-NetFirewallPortFilter
+    $addrFilter = $rule | Get-NetFirewallAddressFilter
+    $appFilter  = $rule | Get-NetFirewallApplicationFilter
+    [PSCustomObject]@{
+        DisplayName          = $rule.DisplayName
+        Source               = $rule.PolicyStoreSourceType
+        Enabled              = $rule.Enabled
+        Direction            = $rule.Direction
+        Action               = $rule.Action
+        Profile              = $rule.Profile
+        Protocol             = $portFilter.Protocol
+        LocalPort            = $portFilter.LocalPort
+        RemotePort           = $portFilter.RemotePort
+        RemoteAddress        = $addrFilter.RemoteAddress
+        Program              = $appFilter.Program
+    }
+}
+$report | Sort-Object Source, Direction, DisplayName |
